@@ -128,7 +128,7 @@ function toolCard(tool, featured = false) {
   </article>`;
 }
 
-function contactSection(context = "", tool = null) {
+function contactSection(context = "", tool = null, { homepageToolSelect = false } = {}) {
   const isGardenMultiTool = ["sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider"].includes(tool?.slug);
   const isPendingMessageForm = ["sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider", "zimmergeruest", "stromzange", "handstampfer", "anwaermbrenner"].includes(tool?.slug);
   const isDynamicDetailContact = ["stromzange", "anwaermbrenner", "handstampfer", "akku-schlagschrauber", "zimmergeruest", "sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider"].includes(tool?.slug);
@@ -191,9 +191,22 @@ Mein gewünschter Mietzeitraum wäre vom [TT.MM.JJ] bis zum [TT.MM.JJ] ([Anzahl 
       </div>
       <p class="form-note">Das Formular öffnet deine WhatsApp- oder E-Mail-App. Es speichert keine Daten.</p>
     </form>`;
-  const regularForm = `<form class="contact-form" data-contact-form>
+  const homepageToolNames = [
+    "Rollgerüst",
+    "Rüttelplatte 77 kg",
+    "Abbruchhammer 10,1 kg",
+    "Treppengerüst",
+    "Treppenleiter",
+    "Hochentaster Makita DUX60",
+    "Heckenschere Makita DUX60",
+    "Spülstation / Befüllstation",
+    "Zimmergerüst / Malergerüst"
+  ];
+  const regularForm = `<form class="contact-form" data-contact-form${homepageToolSelect ? " data-homepage-contact-form" : ""}>
       <label>Werkzeug
-        <input name="tool" value="${htmlEscape(context)}" placeholder="z.B. Rollgerüst">
+        ${homepageToolSelect
+          ? `<select name="tool"><option value="" selected>Bitte Werkzeug auswählen</option>${homepageToolNames.map((name, index) => `<option value="${htmlEscape(name)}" data-popularity="${[100, 105, 104, 80, 72, 70, 68, 64, 58][index]}">${htmlEscape(name)}</option>`).join("")}</select>`
+          : `<input name="tool" value="${htmlEscape(context)}" placeholder="z.B. Rollgerüst">`}
       </label>
       <label>Mietdauer
         <input name="days" placeholder="z.B. 3 Tage">
@@ -223,7 +236,7 @@ Mein gewünschter Mietzeitraum wäre vom [TT.MM.JJ] bis zum [TT.MM.JJ] ([Anzahl 
 }
 
 function homePage() {
-  const topToolOrder = ["rollgeruest", "sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider"];
+  const topToolOrder = ["rollgeruest", "ruettelplatte", "spuelstation-solarthermie"];
   const topTools = tools.filter((tool) => tool.top).sort((a, b) => {
     const aOrder = topToolOrder.indexOf(a.slug);
     const bOrder = topToolOrder.indexOf(b.slug);
@@ -261,7 +274,7 @@ function homePage() {
     <article><strong>Transparent</strong><span>Preisrechner mit Kaution auf Detailseiten</span></article>
     <article><strong>Direkt</strong><span>Telefon und WhatsApp stehen im Vordergrund</span></article>
   </section>
-  ${contactSection("Hallo, ich möchte ein Werkzeug mieten.")}`;
+  ${contactSection("Hallo, ich möchte ein Werkzeug mieten.", null, { homepageToolSelect: true })}`;
   return layout({
     title: `${business.name} | Werkzeugverleih in Langenfeld`,
     description: "Werkzeug, Gerüste und Gartengerate in Langenfeld mieten. Telefon und WhatsApp im Fokus.",
@@ -313,6 +326,14 @@ function calculator(tool) {
   const noSelectableExtras = ["stromzange", "anwaermbrenner", "zimmergeruest"].includes(tool.slug);
   const isSchlagschrauber = tool.slug === "akku-schlagschrauber";
   const isGardenMultiTool = tool.pricingMode === "garden-multifunction";
+  const whatsappToolName = tool.slug === "hochentaster"
+    ? "Hochentaster"
+    : tool.slug === "heckenschere"
+      ? "Heckenschere"
+      : tool.title;
+  const whatsappMessage = ["hochentaster", "heckenschere"].includes(tool.slug)
+    ? `Hallo MV-Vermietung, ich interessiere mich für die Miete von ${whatsappToolName}.`
+    : `Hallo, ich interessiere mich für ${tool.title}.`;
   if (!hasKnownPrice) {
     return `<section class="calculator inquiry-only">
       <span class="eyebrow">Preisberechnung</span>
@@ -320,7 +341,7 @@ function calculator(tool) {
       <p>Der passende Umfang hangt bei diesem Werkzeug vom Projekt ab. Ruf an oder schreib per WhatsApp, dann bekommst du schnell ein konkretes Angebot.</p>
       <div class="cta-row">
         <a class="btn primary" href="tel:${business.phoneHref}">${business.phone}</a>
-        <a class="btn whatsapp" href="${whatsAppUrl(`Hallo, ich interessiere mich für ${tool.title}.`)}">WhatsApp Anfrage</a>
+        <a class="btn whatsapp" href="${whatsAppUrl(whatsappMessage)}">WhatsApp Anfrage</a>
       </div>
     </section>`;
   }
@@ -344,7 +365,7 @@ function calculator(tool) {
     <div class="price-result" data-result aria-live="polite"></div>
     <div class="cta-row">
       <a class="btn primary" href="tel:${business.phoneHref}">${business.phone}</a>
-      <a class="btn whatsapp" href="${whatsAppUrl(`Hallo, ich interessiere mich für ${tool.title}.`)}" data-price-whatsapp>WhatsApp Anfrage</a>
+      <a class="btn whatsapp" href="${whatsAppUrl(whatsappMessage)}" data-price-whatsapp>WhatsApp Anfrage</a>
     </div>
   </section>`;
 }

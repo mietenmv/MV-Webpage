@@ -129,7 +129,7 @@ export const tools = [
     slug: "abbruchhammer",
     title: "Abbruchhammer Bosch GSH 11E",
     category: "Handwerkzeuge",
-    top: true,
+    top: false,
     popularity: 85,
     deposit: null,
     sourceUrl:
@@ -305,9 +305,9 @@ export const tools = [
     seoDescription: "Spülstation / Befüllstation für Fußbodenheizungen, Wandheizungen und Solaranlagen. Geeignet zum Spülen, Befüllen und Entlüften geschlossener Heizkreise.",
     heading: "Spülstation / Befüllstation",
     category: "Heizung/Solar",
-    top: false,
+    top: true,
     popularity: 64,
-    deposit: null,
+    deposit: 150,
     sourceUrl:
       "https://www.kleinanzeigen.de/s-anzeige/mieten-befuellstation-spuelstation-solarthermie-fussbodenheizung/3473172205-239-1863",
     summary:

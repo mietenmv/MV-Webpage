@@ -226,8 +226,16 @@ function initCalculators() {
         <div class="total"><span>Bei Abholung fallig</span><strong>${Number.isFinite(tool.deposit) ? euro.format(total) : euro.format(calculation.rent)}</strong></div>
         <p>${calculation.label}${minimumNote}</p>
       `;
+      const whatsAppToolName = tool.slug === "hochentaster"
+        ? "Hochentaster"
+        : tool.slug === "heckenschere"
+          ? "Heckenschere"
+          : tool.title;
+      const whatsAppIntro = ["hochentaster", "heckenschere"].includes(tool.slug)
+        ? `Hallo MV-Vermietung, ich interessiere mich für die Miete von ${whatsAppToolName}.`
+        : `Hallo, ich interessiere mich für ${tool.title}.`;
       updateWhatsApp(
-        `Hallo, ich interessiere mich für ${tool.title}. Option: ${option.label}. Mietdauer: ${calculation.days} Tage. Angezeigter Mietpreis: ${euro.format(calculation.rent)}.`
+        `${whatsAppIntro} Option: ${option.label}. Mietdauer: ${calculation.days} Tage. Angezeigter Mietpreis: ${euro.format(calculation.rent)}.`
       );
     }
 
@@ -361,6 +369,9 @@ function initAutoMessageContactForm(form) {
 }
 
 function initContactForms() {
+  document.querySelectorAll("[data-homepage-contact-form] select[name=\"tool\"]").forEach((toolSelect) => {
+    toolSelect.value = "";
+  });
   document.querySelectorAll("[data-contact-form]").forEach((form) => {
     if (["stromzange", "anwaermbrenner", "handstampfer", "akku-schlagschrauber", "zimmergeruest", "sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider"].includes(form.dataset.contactMode)) {
       initAutoMessageContactForm(form);

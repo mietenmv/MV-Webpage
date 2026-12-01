@@ -406,7 +406,8 @@ function initCalculators() {
           <div><span>Option</span><strong>${calculation.optionLabel}</strong></div>
           <div class="total"><span>Bei Abholung fällig</span><strong>${euro.format(total)}</strong></div>
         `;
-        updateWhatsApp(`Hallo MV-Vermietung, ich interessiere mich für die Miete von Hochentaster ${calculation.optionLabel} für ${calculation.days} Tage. Angezeigter Mietpreis: ${euro.format(calculation.rent)}.`);
+        const whatsappToolName = tool.slug === "heckenschere" ? "Heckenschere" : "Hochentaster";
+        updateWhatsApp(`Hallo MV-Vermietung, ich interessiere mich für die Miete von ${whatsappToolName} ${calculation.optionLabel} für ${calculation.days} Tage. Angezeigter Mietpreis: ${euro.format(calculation.rent)}.`);
         return;
       }
 
@@ -513,6 +514,9 @@ function initCatalog() {
 }
 
 function initContactForms() {
+  document.querySelectorAll("[data-homepage-contact-form] select[name=\"tool\"]").forEach((toolSelect) => {
+    toolSelect.value = "";
+  });
   document.querySelectorAll("[data-contact-form]").forEach((form) => {
     const toolInput = form.elements.tool;
     const startInput = form.elements["start-date"];
