@@ -368,10 +368,16 @@ function initAutoMessageContactForm(form) {
   });
 }
 
-function initContactForms() {
+function resetHomepageToolSelects() {
   document.querySelectorAll("[data-homepage-contact-form] select[name=\"tool\"]").forEach((toolSelect) => {
     toolSelect.value = "";
+    toolSelect.selectedIndex = 0;
   });
+}
+
+function initContactForms() {
+  resetHomepageToolSelects();
+  window.addEventListener("pageshow", resetHomepageToolSelects);
   document.querySelectorAll("[data-contact-form]").forEach((form) => {
     if (["stromzange", "anwaermbrenner", "handstampfer", "akku-schlagschrauber", "zimmergeruest", "sense-freischneider", "kultivator-bodenhacke", "rasenkantenschneider"].includes(form.dataset.contactMode)) {
       initAutoMessageContactForm(form);

@@ -45,9 +45,10 @@ function jsonData(tool) {
   return htmlEscape(JSON.stringify(tool));
 }
 
-function layout({ title, description, page = "/", body, extraClass = "" }) {
+function layout({ title, description, page = "/", body, extraClass = "", appVersion = "" }) {
   const prefix = fromRoot(page);
   const canonical = `${siteBase}${page}`;
+  const appScript = `${prefix}/app.js${appVersion ? `?v=${appVersion}` : ""}`;
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -57,7 +58,7 @@ function layout({ title, description, page = "/", body, extraClass = "" }) {
   <meta name="description" content="${htmlEscape(description)}">
   <link rel="icon" type="image/svg+xml" href="${prefix}/assets/brand/favicon.svg">
   <link rel="stylesheet" href="${prefix}/styles.css">
-  <script defer src="${prefix}/app.js"></script>
+  <script defer src="${appScript}"></script>
   <link rel="canonical" href="${canonical}">
 </head>
 <body class="${extraClass}">
@@ -202,10 +203,10 @@ Mein gewünschter Mietzeitraum wäre vom [TT.MM.JJ] bis zum [TT.MM.JJ] ([Anzahl 
     "Spülstation / Befüllstation",
     "Zimmergerüst / Malergerüst"
   ];
-  const regularForm = `<form class="contact-form" data-contact-form${homepageToolSelect ? " data-homepage-contact-form" : ""}>
+  const regularForm = `<form class="contact-form" data-contact-form${homepageToolSelect ? " data-homepage-contact-form autocomplete=\"off\"" : ""}>
       <label>Werkzeug
         ${homepageToolSelect
-          ? `<select name="tool"><option value="" selected>Bitte Werkzeug auswählen</option>${homepageToolNames.map((name, index) => `<option value="${htmlEscape(name)}" data-popularity="${[100, 105, 104, 80, 72, 70, 68, 64, 58][index]}">${htmlEscape(name)}</option>`).join("")}</select>`
+          ? `<select name="tool" autocomplete="off"><option value="" selected>Bitte Werkzeug auswählen</option>${homepageToolNames.map((name, index) => `<option value="${htmlEscape(name)}" data-popularity="${[100, 105, 104, 80, 72, 70, 68, 64, 58][index]}">${htmlEscape(name)}</option>`).join("")}</select>`
           : `<input name="tool" value="${htmlEscape(context)}" placeholder="z.B. Rollgerüst">`}
       </label>
       <label>Mietdauer
@@ -279,6 +280,7 @@ function homePage() {
     title: `${business.name} | Werkzeugverleih in Langenfeld`,
     description: "Werkzeug, Gerüste und Gartengerate in Langenfeld mieten. Telefon und WhatsApp im Fokus.",
     page: "/",
+    appVersion: "homepage-form-20261201",
     body
   });
 }

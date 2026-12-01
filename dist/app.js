@@ -513,10 +513,16 @@ function initCatalog() {
   render();
 }
 
-function initContactForms() {
+function resetHomepageToolSelects() {
   document.querySelectorAll("[data-homepage-contact-form] select[name=\"tool\"]").forEach((toolSelect) => {
     toolSelect.value = "";
+    toolSelect.selectedIndex = 0;
   });
+}
+
+function initContactForms() {
+  resetHomepageToolSelects();
+  window.addEventListener("pageshow", resetHomepageToolSelects);
   document.querySelectorAll("[data-contact-form]").forEach((form) => {
     const toolInput = form.elements.tool;
     const startInput = form.elements["start-date"];
