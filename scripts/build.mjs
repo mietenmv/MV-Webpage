@@ -422,6 +422,7 @@ function toolPage(tool) {
     <article class="copy-block">
       <h2>Beschreibung</h2>
       <p>${htmlEscape(tool.description).replace(/\n\n/g, "</p><p>")}</p>
+      ${tool.relatedDescription ? `<p>${htmlEscape(tool.relatedDescription.before)}<a href="../../werkzeuge/${htmlEscape(tool.relatedDescription.slug)}/">${htmlEscape(tool.relatedDescription.label)}</a>${htmlEscape(tool.relatedDescription.after)}</p>` : ""}
       <h2>Details</h2>
       <ul>${tool.specs.map((spec) => `<li>${htmlEscape(spec)}</li>`).join("")}</ul>
       ${tool.included?.length ? `<h2>${htmlEscape(tool.includedTitle || "Inklusive")}</h2>${tool.included.map((item) => `<p>${htmlEscape(item)}</p>`).join("")}` : ""}

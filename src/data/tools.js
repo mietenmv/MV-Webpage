@@ -34,6 +34,12 @@ export const tools = [
       "Aluminium-Rollgerüst von Krause für Fassadenarbeiten, Fenster, Gartenarbeiten und Innenbereiche.",
     description:
       "Arbeitsbühne 2,50 m x 0,75 m. Verfügbar mit 5,5 m, 6,5 m oder 7,5 m Arbeitshöhe. Einfach aufzubauen und auf Rollen beweglich. Auf Anfrage ist nach Absprache auch Lieferung möglich.",
+    relatedDescription: {
+      before: "Für niedrigere Arbeitshöhen, etwa beim Streichen von Wänden oder Decken, eignet sich auch unser ",
+      label: "Zimmergerüst / Malergerüst",
+      slug: "zimmergeruest",
+      after: " mit bis zu 2,90 m Arbeitshöhe."
+    },
     specs: [
       "Arbeitshöhe: 5,5 m / 6,5 m / 7,5 m",
       "Standhöhe: 3,5 m / 4,5 m / 5,5 m",
@@ -163,6 +169,12 @@ export const tools = [
       "Aluminium-Kleingerüst für Treppenhäuser, unebene Standorte und Arbeiten in der Höhe.",
     description:
       "Flexibles Treppengerüst für Innenausbau, Renovierung und Arbeiten an Treppen. Je nach Projekt kann das passende Setup angefragt werden.",
+    relatedDescription: {
+      before: "Eine weitere Möglichkeit für Arbeiten auf Treppen ist unsere ",
+      label: "Treppenleiter",
+      slug: "treppenleiter",
+      after: ". Ihre vier Leiterbeine lassen sich einzeln verstellen und so an die jeweilige Stufenhöhe anpassen. Als Stehleiter bietet sie bis zu ca. 3,90 m Arbeitshöhe, als Anlegeleiter bis zu ca. 6,05 m."
+    },
     specs: ["Aluminium-Kleingerüst", "Für Treppen und Innenbereiche", "Umfang nach Absprache"],
     images: [{ src: "/assets/brand/logo-mv-vermietung.png", alt: "M.V. - Vermietung Logo" }],
     options: [
@@ -188,6 +200,12 @@ export const tools = [
       "Treppenleiter / Anlegeleiter für Renovierung, Malerarbeiten und Arbeiten im Treppenhaus.",
     description:
       "Praktische Leiterlosung für Treppen und schwer erreichbare Stellen. Der genaue Mietumfang wird passend zum Projekt abgestimmt.",
+    relatedDescription: {
+      before: "Du brauchst eine größere Standfläche für Arbeiten auf der Treppe? Schau dir auch unser ",
+      label: "Treppengerüst",
+      slug: "treppengeruest",
+      after: " mit einer Arbeitsbühne von ca. 1,47 × 0,50 m an."
+    },
     specs: ["Treppenhaus geeignet", "Auch als Anlegeleiter nutzbar", "Umfang nach Absprache"],
     images: [{ src: "/assets/brand/logo-mv-vermietung.png", alt: "M.V. - Vermietung Logo" }],
     options: [
