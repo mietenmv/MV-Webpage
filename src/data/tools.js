@@ -112,7 +112,9 @@ export const tools = [
     category: "Handwerkzeuge",
     top: true,
     popularity: 90,
-    deposit: null,
+    deposit: 150,
+    pricingMode: "ruettelplatte",
+    discountThresholds: [2, 4, 7, 14],
     sourceUrl:
       "https://www.kleinanzeigen.de/s-anzeige/mieten-ruettelplatte-28cm-12kn-77kg-verdichter-stampfer-vibration/3501062930-84-1863",
     summary:
@@ -129,6 +131,12 @@ export const tools = [
         minimumDays: 1,
         tiers: []
       }
+    ],
+    addons: [
+      { id: "none", label: "Ohne Zusatz", surcharge: 0 },
+      { id: "mat", label: "Gummimatte (pauschal 5 €)", surcharge: 5 },
+      { id: "tamper", label: "Handstampfer 15 kg (pauschal 5 €)", surcharge: 5 },
+      { id: "both", label: "Kombi aus beiden Gummimatte + Handstampfer (10 €)", surcharge: 10 }
     ]
   },
   {
@@ -326,6 +334,8 @@ export const tools = [
     top: true,
     popularity: 64,
     deposit: 150,
+    pricingMode: "staged",
+    discountThresholds: [2, 4, 7, 14],
     sourceUrl:
       "https://www.kleinanzeigen.de/s-anzeige/mieten-befuellstation-spuelstation-solarthermie-fussbodenheizung/3473172205-239-1863",
     summary:
@@ -338,7 +348,7 @@ export const tools = [
       {
         id: "standard",
         label: "Spülstation / Befüllstation",
-        dayPrice: 30,
+        dayPrice: 35,
         minimumDays: 1,
         tiers: []
       }

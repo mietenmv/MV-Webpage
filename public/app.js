@@ -7,7 +7,9 @@ function encodeMessage(message) {
 
 function makeFilePreviewLinksPortable() {
   if (window.location.protocol !== "file:") return;
-  const appScript = document.querySelector('script[src$="app.js"]');
+  const appScript = Array.from(document.scripts).find((script) =>
+    script.src && new URL(script.src).pathname.endsWith("/app.js")
+  );
   if (!appScript) return;
   const siteRoot = new URL(".", appScript.src);
   document.querySelectorAll('[href^="/"], [src^="/"]').forEach((element) => {
@@ -147,14 +149,14 @@ function calculateOption(option, days) {
   };
 }
 
-function calculateStagedOption(option, days) {
+function calculateStagedOption(option, days, thresholds = [3, 5, 7, 14]) {
   const billableDays = Math.max(days, option.minimumDays || 1);
   let effectiveDayPrice = option.dayPrice;
   let label = "Tagespreis";
-  if (billableDays >= 3) { effectiveDayPrice *= 0.9; label = "3-Tagespreis"; }
-  if (billableDays >= 5) { effectiveDayPrice *= 0.9; label = "5-Tagespreis"; }
-  if (billableDays >= 7) { effectiveDayPrice *= 0.96; label = "Wochenpreis"; }
-  if (billableDays >= 14) { effectiveDayPrice *= 0.96; label = "2-Wochenpreis"; }
+  if (billableDays >= thresholds[0]) { effectiveDayPrice *= 0.9; label = `${thresholds[0]}-Tagespreis`; }
+  if (billableDays >= thresholds[1]) { effectiveDayPrice *= 0.9; label = `${thresholds[1]}-Tagespreis`; }
+  if (billableDays >= thresholds[2]) { effectiveDayPrice *= 0.96; label = "Wochenpreis"; }
+  if (billableDays >= thresholds[3]) { effectiveDayPrice *= 0.96; label = "2-Wochenpreis"; }
   return {
     days: billableDays,
     rent: Math.round((effectiveDayPrice * billableDays) / 5) * 5,
@@ -177,6 +179,7 @@ function initCalculators() {
     const optionInput = calculator.querySelector("[data-option]");
     const daysInput = calculator.querySelector("[data-days]");
     const addonInput = calculator.querySelector("[data-treppenleiter-additional]");
+    const additionalInput = calculator.querySelector("[data-additional-option]");
     const gardenAddonInput = calculator.querySelector("[data-garden-multifunction-addon]");
     const result = calculator.querySelector("[data-result]");
     const whatsApp = calculator.querySelector("[data-price-whatsapp]");
@@ -187,6 +190,15 @@ function initCalculators() {
     function render() {
       const option = tool.options.find((candidate) => candidate.id === optionInput.value) || tool.options[0];
       const days = Math.max(1, Number.parseInt(daysInput.value, 10) || 1);
+      if (tool.pricingMode === "ruettelplatte") {
+        const addon = tool.addons.find((item) => item.id === additionalInput?.value) || tool.addons[0];
+        const calculation = calculateStagedOption(option, days, tool.discountThresholds);
+        const rent = calculation.rent + (Number(addon.surcharge) || 0);
+        const deposit = tool.deposit;
+        result.innerHTML = `<div><span>Mietpreis</span><strong>${euro.format(rent)}</strong></div><div class="subtle-line"><span>Effektiv pro Tag</span><strong>${euro.format(calculation.effectiveDayPrice)}</strong></div><div><span>Kaution</span><strong>${euro.format(deposit)}</strong></div><div class="subtle-line"><span>Mindestmietdauer</span><strong>1 Tag</strong></div><div class="subtle-line"><span>Mietstufe</span><strong>${calculation.label}</strong></div><div><span>Option</span><strong>${addon.label}</strong></div><div class="total"><span>Bei Abholung fällig</span><strong>${euro.format(rent + deposit)}</strong></div>`;
+        updateWhatsApp(`Hallo, ich interessiere mich für ${tool.title}. Option: ${addon.label}. Mietdauer: ${calculation.days} Tage. Angezeigter Mietpreis: ${euro.format(rent)}.`);
+        return;
+      }
       if (tool.pricingMode === "garden-multifunction") {
         const addon = tool.addons.find((candidate) => candidate.id === gardenAddonInput?.value) || tool.addons[0];
         const combinedDayPrice = Number(option.dayPrice || 0) + Number(addon.dayPrice || 0);
@@ -206,7 +218,7 @@ function initCalculators() {
         return;
       }
       const calculation = tool.pricingMode === "staged"
-        ? calculateStagedOption(option, days)
+        ? calculateStagedOption(option, days, tool.discountThresholds)
         : calculateOption(option, days);
       if (!calculation) {
         result.innerHTML = "<strong>Preis bitte anfragen</strong><span>Für diese Option wird ein individuelles Angebot erstellt.</span>";
@@ -242,6 +254,7 @@ function initCalculators() {
     optionInput.addEventListener("change", render);
     daysInput.addEventListener("input", render);
     addonInput?.addEventListener("change", render);
+    additionalInput?.addEventListener("change", render);
     gardenAddonInput?.addEventListener("change", render);
     render();
   });

@@ -325,7 +325,7 @@ function overviewPage() {
 
 function calculator(tool) {
   const hasKnownPrice = tool.options.some((option) => Number.isFinite(option.dayPrice));
-  const noSelectableExtras = ["stromzange", "anwaermbrenner", "zimmergeruest"].includes(tool.slug);
+  const noSelectableExtras = ["stromzange", "anwaermbrenner", "zimmergeruest", "spuelstation-solarthermie"].includes(tool.slug);
   const isSchlagschrauber = tool.slug === "akku-schlagschrauber";
   const isGardenMultiTool = tool.pricingMode === "garden-multifunction";
   const whatsappToolName = tool.slug === "hochentaster"
@@ -351,7 +351,9 @@ function calculator(tool) {
     <span class="eyebrow">Preisrechner</span>
     <h2>${tool.slug === "anwaermbrenner" ? "Preisrechner Anwärmbrenner" : tool.slug === "stromzange" ? "Preisrechner Stromzange" : tool.slug === "zimmergeruest" ? "Preisrechner Zimmergerüst / Malergerüst" : tool.slug === "spuelstation-solarthermie" ? "Preisrechner Spülstation / Befüllstation" : "Mietdauer auswählen"}</h2>
     <div class="calculator-grid">
-      ${isGardenMultiTool
+      ${tool.slug === "ruettelplatte"
+        ? `<label>Optionen<select data-additional-option>${tool.addons.map((addon) => `<option value="${htmlEscape(addon.id)}">${htmlEscape(addon.label)}</option>`).join("")}</select></label><input type="hidden" value="${htmlEscape(tool.options[0].id)}" data-option>`
+        : isGardenMultiTool
         ? `<input type="hidden" value="${htmlEscape(tool.options[0].id)}" data-option>
           <label>Weiterer Arbeitsaufsatz<select data-garden-multifunction-addon><option value="none">Ohne weiteren Arbeitsaufsatz</option><option value="additional">Weiterer Arbeitsaufsatz (+10 € pro Tag)</option></select></label>`
         : isSchlagschrauber

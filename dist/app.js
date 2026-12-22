@@ -7,7 +7,9 @@ const phone = "491633623280";
 function makeFilePreviewLinksPortable() {
   if (window.location.protocol !== "file:") return;
 
-  const appScript = document.querySelector('script[src$="app.js"]');
+  const appScript = Array.from(document.scripts).find((script) =>
+    script.src && new URL(script.src).pathname.endsWith("/app.js")
+  );
   if (!appScript) return;
   const siteRoot = new URL(".", appScript.src);
 
@@ -201,35 +203,26 @@ function calculateRollgeruestOption(option, days, ropeMode) {
   };
 }
 
-function calculateRuettelplatteOption(option, days, addon) {
-  const billableDays = Math.max(days, 1);
-  let dailyRate = option.dayPrice;
-  let stage = "Tagespreis";
-  if (billableDays >= 3) {
-    dailyRate *= 0.9;
-    stage = "3-Tagespreis";
-  }
-  if (billableDays >= 5) {
-    dailyRate *= 0.9;
-    stage = "5-Tagespreis";
-  }
-  if (billableDays >= 7) {
-    dailyRate *= 0.96;
-    stage = "Wochenpreis";
-  }
-  if (billableDays >= 14) {
-    dailyRate *= 0.96;
-    stage = "2-Wochenpreis";
-  }
+function calculateRuettelplatteOption(option, days, addon, thresholds) {
+  const calculation = calculateStagedOption(option, days, thresholds);
   const surcharge = Number(addon?.surcharge) || 0;
-  const rent = Math.round((dailyRate * billableDays + surcharge) / 5) * 5;
   return {
-    days: billableDays,
-    rent,
-    effectiveDayPrice: dailyRate,
-    stage,
+    ...calculation,
+    rent: calculation.rent + surcharge,
+    stage: calculation.label,
     optionLabel: addon?.label || "Ohne Zusatz"
   };
+}
+
+function calculateStagedOption(option, days, thresholds = [3, 5, 7, 14]) {
+  const billableDays = Math.max(days, option.minimumDays || 1);
+  let effectiveDayPrice = option.dayPrice;
+  let label = "Tagespreis";
+  if (billableDays >= thresholds[0]) { effectiveDayPrice *= 0.9; label = `${thresholds[0]}-Tagespreis`; }
+  if (billableDays >= thresholds[1]) { effectiveDayPrice *= 0.9; label = `${thresholds[1]}-Tagespreis`; }
+  if (billableDays >= thresholds[2]) { effectiveDayPrice *= 0.96; label = "Wochenpreis"; }
+  if (billableDays >= thresholds[3]) { effectiveDayPrice *= 0.96; label = "2-Wochenpreis"; }
+  return { days: billableDays, rent: Math.round(effectiveDayPrice * billableDays / 5) * 5, effectiveDayPrice, label };
 }
 
 function calculateAbbruchhammerOption(option, days) {
@@ -332,7 +325,7 @@ function initCalculators() {
 
       if (tool.pricingMode === "ruettelplatte") {
         const addon = (tool.addons || []).find((candidate) => candidate.id === additionalInput?.value) || tool.addons?.[0] || { label: "Ohne Zusatz", surcharge: 0 };
-        const calculation = calculateRuettelplatteOption(option, days, addon);
+        const calculation = calculateRuettelplatteOption(option, days, addon, tool.discountThresholds);
         const deposit = Number.isFinite(tool.deposit) ? tool.deposit : 0;
         const total = calculation.rent + deposit;
         result.innerHTML = `
@@ -351,7 +344,9 @@ function initCalculators() {
       }
 
       if (tool.pricingMode === "abbruchhammer" || tool.pricingMode === "staged") {
-        const calculation = calculateAbbruchhammerOption(option, days);
+        const calculation = tool.discountThresholds
+          ? calculateStagedOption(option, days, tool.discountThresholds)
+          : calculateAbbruchhammerOption(option, days);
         const deposit = Number.isFinite(tool.deposit) ? tool.deposit : 0;
         const total = calculation.rent + deposit;
         const depositText = Number.isFinite(tool.deposit) ? euro.format(deposit) : "auf Anfrage";
@@ -363,7 +358,7 @@ function initCalculators() {
           <div class="subtle-line"><span>Effektiv pro Tag</span><strong>${euro.format(calculation.effectiveDayPrice)}</strong></div>
           <div><span>Kaution</span><strong>${depositText}</strong></div>
           <div class="subtle-line"><span>Mindestmietdauer</span><strong>1 Tag</strong></div>
-          <div class="subtle-line"><span>Mietstufe</span><strong>${calculation.stage}</strong></div>
+          <div class="subtle-line"><span>Mietstufe</span><strong>${calculation.stage || calculation.label}</strong></div>
           ${includedRow}
           <div class="total"><span>Bei Abholung fällig</span><strong>${totalText}</strong></div>
           ${stageList}
